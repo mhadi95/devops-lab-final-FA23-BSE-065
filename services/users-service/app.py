@@ -20,7 +20,7 @@ import psycopg2.errors
 from flask import Flask, jsonify, request
 from prometheus_flask_exporter import PrometheusMetrics
 
-SERVICE_NAME = "users"
+SERVICE_NAME = "users-service"
 APP_VERSION = os.environ.get("APP_VERSION", "dev")
 
 DB_CONFIG = {
