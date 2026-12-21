@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+reports/
+k8s-rendered/
+load-testing/results/

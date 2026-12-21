@@ -1,0 +1,82 @@
+# notes-service microservice: Deployment (pods) + Service (stable name and load balancing)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes-service
+  namespace: notes-app
+  labels:
+    app: notes-service
+spec:
+  replicas: 2
+  revisionHistoryLimit: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1             # at most 1 extra pod during an update
+      maxUnavailable: 0       # never remove a pod before its replacement is ready
+  selector:
+    matchLabels:
+      app: notes-service
+  template:
+    metadata:
+      labels:
+        app: notes-service
+    spec:
+      containers:
+        - name: notes-service
+          image: __DOCKERHUB_USER__/studentnotes-notes-service:__IMAGE_TAG__   # filled in by Jenkins
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5002
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: SECRET_KEY
+              value: "student-notes-k8s"
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef: {name: postgres-secret, key: POSTGRES_DB}
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: {name: postgres-secret, key: POSTGRES_USER}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: postgres-secret, key: POSTGRES_PASSWORD}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          readinessProbe:       # pod gets traffic only when this succeeds
+            httpGet:
+              path: /ready
+              port: 5002
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:        # container is restarted if this keeps failing
+            httpGet:
+              path: /health
+              port: 5002
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes-service
+  namespace: notes-app
+  labels:
+    app: notes-service
+    monitoring: enabled       # Prometheus scrapes Services with this label
+spec:
+  type: ClusterIP
+  selector:
+    app: notes-service
+  ports:
+    - name: http
+      port: 5002
+      targetPort: 5002

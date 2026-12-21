@@ -1,0 +1,22 @@
+# Database login (Secret) and service addresses (ConfigMap)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-secret
+  namespace: notes-app
+type: Opaque
+stringData:
+  POSTGRES_DB: notesdb
+  POSTGRES_USER: notes
+  POSTGRES_PASSWORD: notes-pass-2026
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: notes-app
+data:
+  DB_HOST: postgres                         # name of the PostgreSQL Service
+  DB_PORT: "5432"
+  USERS_URL: http://users-service:5001      # Kubernetes DNS names of the Services
+  NOTES_URL: http://notes-service:5002

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Service status - Student Notes{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2>Service status</h2>
+    <p id="overall" class="{{ 'UP' if all_up else 'DOWN' }}">
+      {{ 'All services are UP' if all_up else 'One or more services are DOWN' }}
+    </p>
+    <table id="status-table">
+      <tr><th>Service</th><th>Status</th><th>Database</th></tr>
+      {% for name, info in services.items() %}
+        <tr id="status-{{ name }}">
+          <td>{{ name }}</td>
+          <td class="{{ info.status }} svc-status">{{ info.status }}</td>
+          <td class="svc-db">{{ info.get('database', '-') }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,35 @@
+# Persistent storage for PostgreSQL.
+# PV  = a piece of storage on the Minikube node (folder /data/notes-postgres)
+# PVC = the database's request for 1 GiB of that storage
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: notes-postgres-pv
+  labels:
+    app: postgres
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /data/notes-postgres
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notes-postgres-pvc
+  namespace: notes-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 1Gi
+  selector:
+    matchLabels:
+      app: postgres

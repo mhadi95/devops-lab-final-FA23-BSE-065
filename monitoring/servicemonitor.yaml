@@ -1,0 +1,20 @@
+# Tells Prometheus to scrape /metrics of every Service in namespace notes-app
+# that has the label monitoring=enabled (frontend, users-service, notes-service)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: student-notes
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - notes-app
+  selector:
+    matchLabels:
+      monitoring: enabled
+  endpoints:
+    - port: http              # the named port of the Services
+      path: /metrics
+      interval: 15s

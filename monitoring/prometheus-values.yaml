@@ -1,0 +1,34 @@
+# Settings for the kube-prometheus-stack Helm chart
+# (Prometheus + Grafana + kube-state-metrics + node-exporter + Prometheus Operator)
+
+alertmanager:
+  enabled: false              # alerts are not part of this project; saves memory
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090           # Prometheus web UI -> forwarded to EC2 port 9090
+  prometheusSpec:
+    scrapeInterval: 15s       # collect metrics every 15 seconds
+    retention: 2d
+    # pick up every ServiceMonitor, not only the ones created by this chart
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+      limits:
+        memory: 1Gi
+
+grafana:
+  adminUser: admin
+  adminPassword: notes-grafana-2026
+  service:
+    type: NodePort
+    nodePort: 30300           # Grafana web UI -> forwarded to EC2 port 3000
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard   # ConfigMaps with this label become dashboards
+      labelValue: "1"

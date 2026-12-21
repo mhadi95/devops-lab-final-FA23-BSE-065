@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+  {% for error in errors %}
+    <div class="flash error service-error">{{ error }}</div>
+  {% endfor %}
+
+  <div class="row">
+    <div class="card">
+      <h2>Add a user</h2>
+      <form id="user-form" method="post" action="/users/add">
+        <label for="user-name">Name</label>
+        <input id="user-name" name="name" maxlength="80" required>
+        <label for="user-email">E-mail</label>
+        <input id="user-email" name="email" type="email" maxlength="120" required>
+        <button id="add-user-btn" type="submit">Add User</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Add a note</h2>
+      <form id="note-form" method="post" action="/notes/add">
+        <label for="note-user">Author</label>
+        <select id="note-user" name="user_id" required>
+          <option value="">-- choose a user --</option>
+          {% for user in users %}
+            <option value="{{ user.id }}">{{ user.name }}</option>
+          {% endfor %}
+        </select>
+        <label for="note-title">Title</label>
+        <input id="note-title" name="title" maxlength="100" required>
+        <label for="note-body">Note</label>
+        <textarea id="note-body" name="body" rows="3" required></textarea>
+        <button id="add-note-btn" type="submit">Add Note</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Users (<span id="user-count">{{ users|length }}</span>)</h2>
+    <table id="users-table">
+      <tr><th>ID</th><th>Name</th><th>E-mail</th></tr>
+      {% for user in users %}
+        <tr class="user-row"><td>{{ user.id }}</td><td class="user-name">{{ user.name }}</td><td class="user-email">{{ user.email }}</td></tr>
+      {% else %}
+        <tr><td colspan="3" id="no-users">No users yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Latest notes (<span id="note-count">{{ notes|length }}</span>)</h2>
+    <div id="notes">
+      {% for note in notes %}
+        <div class="note" id="note-{{ note.id }}">
+          <h3 class="note-title">{{ note.title }}</h3>
+          <p class="note-body">{{ note.body }}</p>
+          <small>by <span class="note-author">{{ note.author }}</span> at {{ note.created_at }}</small>
+          <form method="post" action="/notes/{{ note.id }}/delete" style="display:inline">
+            <button class="delete-btn" type="submit">Delete</button>
+          </form>
+        </div>
+      {% else %}
+        <p id="no-notes">No notes yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
